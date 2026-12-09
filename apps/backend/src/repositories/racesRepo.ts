@@ -1,24 +1,14 @@
 import { prisma } from "../db/prisma.ts";
 import type { Race, RaceInput } from "../../../../shared/types/races";
 
-type RaceWithDrivers = Omit<Race, "drivers"> & { drivers: { name: string }[] };
-
-const raceRelations = { drivers: { select: { name: true } } } as const;
-
-function toRace(race: RaceWithDrivers): Race {
-    return { ...race, drivers: race.drivers.map(({ name }) => name) };
-}
-
 export const racesRepo = {
     /**
     * Retrieves all races ordered by name.
     */
     async getAllRaces(): Promise<Race[]> {
-        const races = await prisma.race.findMany({
+        return prisma.race.findMany({
             orderBy: { name: "asc" },
-            include: raceRelations,
         });
-        return races.map(toRace);
     },
 
     /**
@@ -29,30 +19,19 @@ export const racesRepo = {
     async getRace(selectedId: string): Promise<Race | undefined> {
         const race = await prisma.race.findUnique({
             where: { id: selectedId },
-            include: raceRelations,
         });
 
-        return race ? toRace(race) : undefined;
+        //return race if found, otherwise return undefined
+        return race ?? undefined;
     },
 
     /**
-    * Creates a new race and links its drivers by name.
+    * Creates a new race.
     * @param raceInput The race details.
     * @returns The newly created race.
     */
     async createRace(raceInput: RaceInput): Promise<Race> {
-        const race = await prisma.race.create({
-            data: {
-                name: raceInput.name,
-                location: raceInput.location,
-                trackLength: raceInput.trackLength,
-                trackImg: raceInput.trackImg,
-                date: raceInput.date,
-                drivers: { connect: raceInput.drivers.map((name) => ({ name })) },
-            },
-            include: raceRelations,
-        });
-        return toRace(race);
+        return prisma.race.create({ data: raceInput });
     },
 
     /**
@@ -64,6 +43,7 @@ export const racesRepo = {
         if (!raceId) return false;
 
         const result = await prisma.race.deleteMany({ where: { id: raceId } });
+        //return if one race was deleted
         return result.count === 1;
     },
 }

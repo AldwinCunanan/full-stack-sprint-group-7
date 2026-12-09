@@ -8,11 +8,6 @@ export const races: Race[] = [
         trackLength: "4.6",
         trackImg: "/racesImages/tracks/montreal.png",
         date:  new Date("2026-02-10"),
-        drivers: [
-            "Max Ver",
-            "Lar Aper",
-            "Hunter Bow",
-        ]
     },
     {
         id: "fc76652b-c31f-4d46-8d96-0d30ca68edfd",
@@ -21,9 +16,6 @@ export const races: Race[] = [
         trackLength: "5.5",
         trackImg: "/racesImages/tracks/sepang.png",
         date:  new Date("2026-02-10"),
-        drivers: [
-            "Max Verstappen"
-        ]
     },
     {
         id: "d67e3307-ab28-43f1-b150-52cd9b6cd398",
@@ -32,9 +24,6 @@ export const races: Race[] = [
         trackLength: "5.5",
         trackImg: "/racesImages/tracks/singapore.png",
         date:  new Date("2026-02-10"),
-        drivers: [
-            "Max Verstappen"
-        ]
     },
     {
         id: "5af42568-ee3a-4a07-b11f-d80c79fd970d",
@@ -43,9 +32,6 @@ export const races: Race[] = [
         trackLength: "5.5",
         trackImg: "/racesImages/tracks/austin.png",
         date:  new Date("2026-02-10"),
-        drivers: [
-            "Max Verstappen"
-        ]
     },
     {
         id: "e7f86105-af53-4520-a4f6-93b88edb10cf",
@@ -54,9 +40,6 @@ export const races: Race[] = [
         trackLength: "5.5",
         trackImg: "/racesImages/tracks/mexico_city.png",
         date:  new Date("2026-02-10"),
-        drivers: [
-            "Max Verstappen"
-        ]
     },
     {
         id: "67af0711-64f3-4e96-9b34-792853393af8",
@@ -65,9 +48,6 @@ export const races: Race[] = [
         trackLength: "5.5",
         trackImg: "/racesImages/tracks/sao_paulo.png",
         date:  new Date("2026-02-10"),
-        drivers: [
-            "Max Verstappen"
-        ]
     },
     {
         id: "db7548c3-ba9e-4c97-84db-3fab0d8e57a1",
@@ -76,9 +56,6 @@ export const races: Race[] = [
         trackLength: "5.5",
         trackImg: "/racesImages/tracks/lusail.png",
         date:  new Date("2026-02-10"),
-        drivers: [
-            "Max Verstappen"
-        ]
     },
     {
         id: "ecbbbaea-6691-4343-a0dd-a36a9759762d",
@@ -87,8 +64,5 @@ export const races: Race[] = [
         trackLength: "5.5",
         trackImg: "/racesImages/tracks/abu_dhabi.png",
         date: new Date("2026-02-10"),
-        drivers: [
-            "Max Verstappen"
-        ]
     },
 ]

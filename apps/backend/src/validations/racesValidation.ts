@@ -13,7 +13,6 @@ const createRaceSchema = Joi.object<RaceInput>({
         }),
     trackImg: Joi.string().allow("").required(),
     date: Joi.date().iso().required(),
-    drivers: Joi.array().items(Joi.string()).required(),
 }).required();
 
 export function validateRaceBody(req: Request, res: Response, next: NextFunction) {

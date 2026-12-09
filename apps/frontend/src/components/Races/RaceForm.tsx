@@ -40,7 +40,6 @@ function RaceForm({updateRaces}: raceFormProps){
             trackImg: trackImg.value,
             date: new Date(dateOfRace.value),
             trackLength: lengthOfTrack.value,
-            drivers: [],
         });
 
         updateRaces(prev => [...prev, race]);
