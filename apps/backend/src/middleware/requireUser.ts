@@ -8,7 +8,7 @@ export const requireUser: RequestHandler = (
 ) => {
   const auth = getAuth(req);
 
-  if (!auth.isAuthenticated) {
+  if (!auth.isAuthenticated || !auth.userId) {
     res.status(401).json({
       error: "You must be logged in."
     });
