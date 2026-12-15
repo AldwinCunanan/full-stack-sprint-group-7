@@ -9,10 +9,9 @@ import type {
 } from "express";
 import { racerRoutes } from "./routes/racerRoutes.ts";
 import { teamsheetsRoutes } from "./routes/teamsheetRoutes.ts";
-
-
+import { clerkMiddleware } from "@clerk/express";
 import walletRoutes from "./routes/walletRoutes.ts"
-// import { racerRoutes } from "./routes/racerRoutes";
+
  
 const app = express();
  
@@ -23,6 +22,13 @@ if (!frontendUrl) {
 }
  
 app.use(cors({ origin: frontendUrl }));
+
+app.use(
+  clerkMiddleware({
+    authorizedParties: [frontendUrl],
+  })
+);
+
 app.use(express.json());
 
 app.use("/api/races", racesRoutes);
