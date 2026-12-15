@@ -1,4 +1,5 @@
 import { NavLink } from "react-router-dom";
+import { Show, SignInButton, SignUpButton, UserButton } from "@clerk/react";
 import "./Nav.css";
 
 interface NavProps {
@@ -23,8 +24,22 @@ export function Nav({credits}: NavProps) {
                 </NavLink>
             </div>
             <div className="nav-wallet">
-                <span>$<strong>{credits}</strong></span>
-            </div>
+            	<Show when="signed-in">
+              	<span>
+                	$<strong>{credits.toFixed(2)}</strong>
+                </span>
+                <UserButton />
+        			</Show>
+
+        			<Show when="signed-out">
+          			<SignInButton mode="modal">
+            			<button type="button">Log In</button>
+          			</SignInButton>
+          			<SignUpButton mode="modal">
+            			<button type="button">Register</button>
+          			</SignUpButton>
+        			</Show>
+      </div>
         </nav>
     );
 }
