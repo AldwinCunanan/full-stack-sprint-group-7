@@ -25,6 +25,7 @@ if (!frontendUrl) {
  
 app.use(cors({ origin: frontendUrl }));
 app.use(express.json());
+app.use(clerkMiddleware());
 
 app.use("/api/races", racesRoutes);
  

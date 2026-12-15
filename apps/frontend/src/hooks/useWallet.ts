@@ -119,6 +119,7 @@ export function useWallet() {
     errorMsg,
     deposit,
     withdraw,
-    removeTransaction
+    removeTransaction,
+    refreshWallet:loadWalletData
   };
 }

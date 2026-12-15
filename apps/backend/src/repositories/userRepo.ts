@@ -1,6 +1,6 @@
 //will have to added later.
 
-import { prisma } from "../db/prisma";
+import { prisma } from "../db/prisma.ts";
 
 export const userRepo = {
   findOrCreate(clerkId: string) {
