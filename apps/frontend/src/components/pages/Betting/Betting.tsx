@@ -3,6 +3,7 @@ import { runRace } from "../../../utils/bettingUtils";
 import { useState } from "react";
 import { calculateBettingOdds } from "../../../utils/bettingCalc";
 import type { Race } from "../../../../../../shared/types/races";
+import { Show, SignInButton } from "@clerk/react";
 import "./betting.css";
 
 type BettingProps = {
@@ -74,96 +75,111 @@ function Betting({
     }
 
     return (
-        <main className="betting-container">
-            <h2>Select Your Teamsheet</h2>
+        <>
+            <Show when="signed-out">
+                <main className="betting-container">
 
-            <select
-                value={selectedTeamsheet?.id ?? ""}
-                onChange={(e) => {
-                    setSelectedTeamsheetId(e.target.value);
-                    setResult("");
-                    setRaceWon(null);
-                }}
-                disabled={isRacing}
-            >
-                {teamsheets.map((teamsheet) => (
-                    <option key={teamsheet.id} value={teamsheet.id}>
-                        {teamsheet.teamName}
-                    </option>
-                ))}
-            </select>
+                    <section className="betting-login">
+                        <h2>Welcome to Pixel River Racing</h2>
+                        <p>Sign in to access your betting account and manage your teamsheets.</p>
 
-            <h2>Select Your Race</h2>
+                        <SignInButton mode="modal">
+                            <button>Log In</button>
+                        </SignInButton>
+                    </section>
 
-            <select
-                value={selectedRaceId}
-                onChange={(e) => setSelectedRaceId(e.target.value)}
-                disabled={isRacing}
-            >
-                <option value="">Choose a race</option>
+                    <h2>Select Your Teamsheet</h2>
 
-                {races.map((race) => (
-                    <option key={race.id} value={race.id}>
-                        {race.name} - {race.location}
-                    </option>
-                ))}
-            </select>
+                    <select
+                        value={selectedTeamsheet?.id ?? ""}
+                        onChange={(e) => {
+                            setSelectedTeamsheetId(e.target.value);
+                            setResult("");
+                            setRaceWon(null);
+                        }}
+                        disabled={isRacing}
+                    >
+                        {teamsheets.map((teamsheet) => (
+                            <option key={teamsheet.id} value={teamsheet.id}>
+                                {teamsheet.teamName}
+                            </option>
+                        ))}
+                    </select>
 
-            {!selectedRace && (
-                <p>Select a race to view its details.</p>
-            )}
+                    <h2>Select Your Race</h2>
 
-            {selectedRace && (
-                <div className="selected-race-card">
-                    <h3>{selectedRace.name}</h3>
-                    <p>Location: {selectedRace.location}</p>
-                    <p>Date: {selectedRace.date.toDateString()}</p>
-                    <p>Track Length: {selectedRace.trackLength} km</p>
+                    <select
+                        value={selectedRaceId}
+                        onChange={(e) => setSelectedRaceId(e.target.value)}
+                        disabled={isRacing}
+                    >
+                        <option value="">Choose a race</option>
 
-                    <img
-                        src={selectedRace.trackImg}
-                        alt={`${selectedRace.name} track`}
-                    />
-                </div>
-            )}
+                        {races.map((race) => (
+                            <option key={race.id} value={race.id}>
+                                {race.name} - {race.location}
+                            </option>
+                        ))}
+                    </select>
 
-            {!selectedTeamsheet && (
-                <p>Create a teamsheet to start betting.</p>
-            )}
+                    {!selectedRace && (
+                        <p>Select a race to view its details.</p>
+                    )}
 
-            {selectedTeamsheet && raceOdds && (
-                <div className="betting-card">
-                    <h3>{selectedTeamsheet.teamName}</h3>
+                    {selectedRace && (
+                        <div className="selected-race-card">
+                            <h3>{selectedRace.name}</h3>
+                            <p>Location: {selectedRace.location}</p>
+                            <p>Date: {selectedRace.date.toDateString()}</p>
+                            <p>Track Length: {selectedRace.trackLength} km</p>
 
-                    <p>Success Chance: {raceOdds.successChance.toFixed(2)}%</p>
+                            <img
+                                src={selectedRace.trackImg}
+                                alt={`${selectedRace.name} track`}
+                            />
+                        </div>
+                    )}
 
-                    <p>Payout Multiplier: {raceOdds.payoutMultiplier.toFixed(2)}x</p>
+                    {!selectedTeamsheet && (
+                        <p>Create a teamsheet to start betting.</p>
+                    )}
 
-                    <p>
-                        Potential Payout: $
-                        {(selectedTeamsheet.bettingTotal * raceOdds.payoutMultiplier).toFixed(2)}
-                    </p>
+                    {selectedTeamsheet && raceOdds && (
+                        <div className="betting-card">
+                            <h3>{selectedTeamsheet.teamName}</h3>
 
-                    <button onClick={handleRace} disabled={isRacing}>
-                        {isRacing ? "Racing..." : "Let's Race!"}
-                    </button>
-                </div>
-            )}
+                            <p>Success Chance: {raceOdds.successChance.toFixed(2)}%</p>
 
-            {result && raceWon !== null && (
-                <section className={`betting-result ${raceWon ? "win" : "loss"}`}>
-                    <span className="result-label">Race Results</span>
+                            <p>Payout Multiplier: {raceOdds.payoutMultiplier.toFixed(2)}x</p>
 
-                    <h2>{raceWon ? "VICTORY!" : "RACE OVER"}</h2>
+                            <p>
+                                Potential Payout: $
+                                {(selectedTeamsheet.bettingTotal * raceOdds.payoutMultiplier).toFixed(2)}
+                            </p>
 
-                    <p>{result}</p>
-                </section>
-            )}
+                            <button onClick={handleRace} disabled={isRacing}>
+                                {isRacing ? "Racing..." : "Let's Race!"}
+                            </button>
+                        </div>
+                    )}
 
-            {result && raceWon === null && (
-                <p>{result}</p>
-            )}
-        </main>
+                    {result && raceWon !== null && (
+                        <section className={`betting-result ${raceWon ? "win" : "loss"}`}>
+                            <span className="result-label">Race Results</span>
+
+                            <h2>{raceWon ? "VICTORY!" : "RACE OVER"}</h2>
+
+                            <p>{result}</p>
+                        </section>
+                    )}
+
+                    {result && raceWon === null && (
+                        <p>{result}</p>
+                    )}
+
+                </main>
+            </Show>
+        </>
     );
 }
 
