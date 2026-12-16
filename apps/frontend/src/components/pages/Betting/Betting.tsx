@@ -4,7 +4,7 @@ import { useState } from "react";
 import { calculateBettingOdds } from "../../../utils/bettingCalc";
 import type { Race } from "../../../../../../shared/types/races";
 import { Show, SignInButton } from "@clerk/react";
-import "./betting.css";
+import "./Betting.css";
 
 type BettingProps = {
     teamsheets: Teamsheet[];
@@ -88,7 +88,7 @@ function Betting({
             </Show>
  
             <Show when="signed-in">
-                <main className="betting-container">
+                <div className="betting-container">
 
                     <h2>Select Your Teamsheet</h2>
 
@@ -179,7 +179,7 @@ function Betting({
                         <p>{result}</p>
                     )}
 
-                </main>
+                </div>
             </Show>
         </>
     );
