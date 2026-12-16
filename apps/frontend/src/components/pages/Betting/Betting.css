@@ -248,3 +248,120 @@
     background: #ff1b13;
     transform: translateY(-2px);
 }
+
+.betting-result {
+    position: relative;
+    max-width: 750px;
+    margin-top: 30px;
+    padding: 30px;
+    overflow: hidden;
+    border-radius: 16px;
+    animation: resultReveal 0.5s ease-out;
+}
+
+.betting-result h2 {
+    margin: 0 0 15px;
+    font-size: 2rem;
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.betting-result p {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.6;
+}
+
+.betting-result .result-label {
+    display: inline-block;
+    margin-bottom: 12px;
+    font-size: 0.8rem;
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+/* WIN */
+
+.betting-result.win {
+    color: #ffffff;
+    background:
+        radial-gradient(circle at top right, rgba(255, 215, 0, 0.2), transparent 45%),
+        linear-gradient(135deg, #164d35, #102c23);
+    border: 1px solid #37b878;
+    box-shadow: 0 10px 35px rgba(34, 197, 94, 0.15);
+}
+
+.betting-result.win::before {
+    content: "🏆";
+    position: absolute;
+    top: 15px;
+    right: 25px;
+    font-size: 4rem;
+    opacity: 0.2;
+}
+
+.betting-result.win h2 {
+    color: #70f0a5;
+}
+
+.betting-result.win .result-label {
+    color: #ffd76a;
+}
+
+/* LOSS */
+
+.betting-result.loss {
+    color: #ffffff;
+    background:
+        radial-gradient(circle at top right, rgba(225, 6, 0, 0.2), transparent 45%),
+        linear-gradient(135deg, #492020, #241719);
+    border: 1px solid #a83d3d;
+    box-shadow: 0 10px 35px rgba(225, 6, 0, 0.12);
+}
+
+.betting-result.loss::before {
+    content: "🏁";
+    position: absolute;
+    top: 15px;
+    right: 25px;
+    font-size: 4rem;
+    opacity: 0.2;
+}
+
+.betting-result.loss h2 {
+    color: #ff7777;
+}
+
+.betting-result.loss .result-label {
+    color: #ffaaa3;
+}
+
+@keyframes resultReveal {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 768px) {
+    .betting-result {
+        padding: 25px 20px;
+    }
+
+    .betting-result h2 {
+        font-size: 1.6rem;
+    }
+
+    .betting-result.win::before,
+    .betting-result.loss::before {
+        font-size: 3rem;
+    }
+}
