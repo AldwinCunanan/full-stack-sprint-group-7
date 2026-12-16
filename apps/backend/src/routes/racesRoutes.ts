@@ -10,4 +10,4 @@ racesRoutes.get("/", racesController.getRaces);
 racesRoutes.get("/:id", requireUser, racesController.getRaceById);
 racesRoutes.post("/", requireAdmin, validateRaceBody, racesController.addRace);
 racesRoutes.delete("/:id", requireAdmin, racesController.deleteRace);
-
+ 
