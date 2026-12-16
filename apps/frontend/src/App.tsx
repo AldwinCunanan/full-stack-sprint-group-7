@@ -9,10 +9,12 @@ import Races from "./components/pages/Races/Races";
 import { useWallet } from "./hooks/useWallet";
 import { useTeamsheets } from "./hooks/useTeamsheet";
 import { teamsheetService } from "./services/teamsheetService";
+import type { Racer } from "../../../shared/types/racer_type";
 
 function App() {
   const wallet = useWallet();
   const [teamsheets, setTeamsheets] = useState<Teamsheet[]>([]);
+  const [creditWarning, setCreditWarning] = useState("");
 
   useEffect(() => {
     async function loadTeamsheets() {
@@ -32,6 +34,48 @@ function App() {
       createTeamsheet,
       removeTeamsheet
   } = useTeamsheets(setTeamsheets);
+
+  async function handleDeleteTeamsheet(id: string): Promise<void> {
+    const target = teamsheets.find((t) => t.id === id);
+
+    await removeTeamsheet(id);
+
+    if (target && wallet.profile) {
+      await wallet.deposit(String(target.bettingTotal));
+    }
+  }
+
+    // 
+  async function handleCreateTeamsheet(
+    teamName: string,
+    selectedRacers: Racer[],
+    bettingTotal: number
+  ): Promise<boolean> {
+    setCreditWarning("");
+
+    if (!wallet.profile) {
+      setCreditWarning("Please log in before placing a bet.");
+      return false;
+    }
+
+    if (bettingTotal > wallet.credits) {
+      setCreditWarning("Insufficient credits! Please deposit funds before betting.");
+      return false;
+    }
+
+    const ok = await createTeamsheet(teamName, selectedRacers, bettingTotal);
+    if (!ok) {
+      return false;
+    }
+
+    const withdrew = await wallet.withdraw(String(bettingTotal));
+    if (!withdrew) {
+      setCreditWarning("Failed to deduct credits from your wallet.");
+      return false;
+    }
+
+    return true;
+  }
       return (
         <Routes>
             <Route path="/" element={<Layout credits={wallet.credits}/>}>
@@ -40,9 +84,9 @@ function App() {
                 <Route path="racers" element={
                     <Racers
                         teamsheets={teamsheets}
-                        createTeamsheet={createTeamsheet}
-                        deleteTeamsheet={removeTeamsheet}
-                        warning={warning}
+                        createTeamsheet={handleCreateTeamsheet}
+                        deleteTeamsheet={handleDeleteTeamsheet}
+                        warning={creditWarning || warning}
                     />
                 } />
 
