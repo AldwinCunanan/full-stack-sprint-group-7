@@ -57,20 +57,46 @@ nav {
   outline-offset: 2px;
 }
 
-nav a {
+.page-links a {
+  position: relative;
   text-decoration: none;
-  color: #ff0000;
+  color: #fff;
   font-weight: 600;
   padding: 0.25rem 0;
-  border-bottom: 3px solid transparent; /* prevents bobbing */
+  border-bottom: 3px solid transparent;
 }
 
-nav a:hover {
-  border-bottom: 3px solid #ff0000; /* red hover underline */
+.page-links a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -3px;
+  height: 3px;
+  background: #e10600;
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
 }
 
-nav a.active {
-  border-bottom: 3px solid #ff0000; /* red active underline */
+.page-links a:hover,
+.page-links a:focus-visible {
+  color: #ff5b55;
+  border-bottom-color: transparent;
+}
+
+.page-links a:hover::after,
+.page-links a:focus-visible::after,
+.page-links a[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-links a {
+    transition: color 250ms ease;
+  }
+
+  .page-links a::after {
+    transition: transform 250ms ease;
+  }
 }
 
 nav span {

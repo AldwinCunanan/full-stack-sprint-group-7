@@ -170,7 +170,7 @@ export function Racers({
     }, []);
 
     return (
-        <main>
+        <main className="racers-page">
             <AddTeamsheet
                 racers={racers}
                 createTeamsheet={createTeamsheet}
