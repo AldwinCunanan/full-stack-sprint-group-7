@@ -1,3 +1,8 @@
+### Team members
+Sven Beitenger  
+Aldwin Cunanan  
+August Evergreen  
+
 ## Local Setup
 
 ### Prerequisites
@@ -74,3 +79,4 @@ npm run dev
 ```
 
 Open the frontend at [localhost:5173](http://localhost:5173). The backend API runs at `http://localhost:3000`.
+
