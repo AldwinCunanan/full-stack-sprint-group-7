@@ -190,7 +190,7 @@ export function Racers({
             {/* Signed-out users */}
             <Show when="signed-out">
                 <section className="betting-login">
-                    <h2>Welcome to Pixel River Racing</h2>
+                    <h2>Welcome F1 Racing</h2>
                     <p>
                         Sign in to create teamsheets and manage your bets.
                     </p>
