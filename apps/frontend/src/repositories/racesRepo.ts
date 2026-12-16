@@ -32,19 +32,25 @@ export const racesRepo = {
         return toRace(race);
     },
 
-    async createRace(raceInput: RaceInput): Promise<Race> {
+    async createRace(raceInput: RaceInput, token: string): Promise<Race> {
         const response = await fetch(ENDPOINT, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`,
+            },
             body: JSON.stringify(raceInput),
         });
         const { race } = await readJson<{ race: RaceResponse }>(response);
         return toRace(race);
     },
 
-    async deleteRace(raceId: string): Promise<void> {
+    async deleteRace(raceId: string, token: string): Promise<void> {
         const response = await fetch(`${ENDPOINT}/${encodeURIComponent(raceId)}`, {
             method: "DELETE",
+            headers: {
+                "Authorization": `Bearer ${token}`,
+            },
         });
         if (!response.ok) {
             throw new Error(`API error: ${response.status}`);

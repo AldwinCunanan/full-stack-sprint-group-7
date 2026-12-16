@@ -1,17 +1,13 @@
-//will have to added later.
-
-/*
-import { prisma } from "../db/prisma";
+import { prisma } from "../db/prisma.ts";
 
 export const userRepo = {
-  findOrCreate(id: string) {
+  findOrCreate(clerkId: string) {
     return prisma.user.upsert({
-      where: { id },
+      where: { clerkId },
 
       update: {},
 
-      create: { id }
+      create: { clerkId }
     });
   }
 };
-*/

@@ -36,8 +36,7 @@ function Races(){
             <header className="races-header">
                 <h2>Races</h2>
             </header>
-
-            {isLoading ? <p role="status">Loading races…</p> : <RaceForm updateRaces={updateRaces}/>}
+            {isLoading ? <p role="status">Loading races…</p> : <RaceForm updateRaces={updateRaces} />}
             {loadError && <p role="alert">{loadError}</p>}
 
             <main className="race-main">

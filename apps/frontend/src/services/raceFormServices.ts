@@ -6,7 +6,7 @@ export const raceFormService = {
         return await racesRepo.getAllRaces();
     },
 
-    async getRace(selectedId:string): Promise<Race> {
+    async getRace(selectedId: string): Promise<Race> {
         const race = await racesRepo.getRace(selectedId);
 
         if(!race){
@@ -17,8 +17,7 @@ export const raceFormService = {
     },
 
 
-
-    async addRace(race: RaceInput): Promise<Race> {
+    async addRace(race: RaceInput, token: string): Promise<Race> {
         const messages: string[] = [];
 
         //all text fields must be filled
@@ -58,14 +57,14 @@ export const raceFormService = {
             throw new Error(messages.join(" "))
         }
 
-        return racesRepo.createRace(race);
+        return racesRepo.createRace(race, token);
     },
 
-    async deleteRace(raceId:string): Promise<void>{
+    async deleteRace(raceId: string, token: string): Promise<void>{
         if(!raceId.trim()){
             throw new Error("A race ID is required!");
         }
 
-        await racesRepo.deleteRace(raceId);
+        await racesRepo.deleteRace(raceId, token);
     },
 }

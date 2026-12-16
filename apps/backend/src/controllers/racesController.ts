@@ -1,3 +1,4 @@
+import { getAuth } from "@clerk/express";
 import type { Request, Response } from "express";
 import { raceFormService } from "../services/racesServices.ts";
 
@@ -19,7 +20,13 @@ export const racesController = {
     },
 
     async addRace(req: Request, res: Response) {
-        const race = await raceFormService.addRace(req.body);
+        const { userId } = getAuth(req);
+        if (!userId) {
+            res.status(401).json({ error: "You must be logged in." });
+            return;
+        }
+
+        const race = await raceFormService.addRace(req.body, userId);
 
         res.status(201).json({ message: "Race created successfully.", race });
     },

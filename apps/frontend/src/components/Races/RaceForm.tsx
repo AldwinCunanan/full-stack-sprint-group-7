@@ -3,6 +3,8 @@ import type { Race } from "../../../../../shared/types/races";
 import { useFormInput } from "../../hooks/useFormInput";
 import useFormSubmit from "../../hooks/useFormSubmission";
 import { raceFormService } from "../../services/raceFormServices";
+import { useIsAdmin } from "../../hooks/useIsAdmin";
+import { Show, SignInButton, SignOutButton } from "@clerk/react";
 
 type raceFormProps = {
     updateRaces: React.Dispatch<React.SetStateAction<Race[]>>
@@ -31,16 +33,16 @@ function RaceForm({updateRaces}: raceFormProps){
     const trackImg = useFormInput();
     const dateOfRace = useFormInput();
     const lengthOfTrack = useFormInput();
+    const isAdmin = useIsAdmin();
 
-    const {handleSubmit, formMessages} = useFormSubmit(async () => {
-        
+    const {handleSubmit, formMessages} = useFormSubmit(async (token) => {
         const race: Race = await raceFormService.addRace({
             name: raceName.value,
             location: locationName.value,
             trackImg: trackImg.value,
             date: new Date(dateOfRace.value),
             trackLength: lengthOfTrack.value,
-        });
+        }, token);
 
         updateRaces(prev => [...prev, race]);
     })
@@ -50,6 +52,8 @@ function RaceForm({updateRaces}: raceFormProps){
             className="race-form" 
             onSubmit={async e => {
                 e.preventDefault();
+                if (!isAdmin) return;
+
                 await handleSubmit();
             }}
         >
@@ -118,10 +122,27 @@ function RaceForm({updateRaces}: raceFormProps){
                 }} 
             />
 
-            <button className="race-submit-btn" type="submit">
-                submit
-            </button>
+            { !isAdmin && (
+                <section className="race-admin-notice">
+                    <p>Must be logged to an admin account to create or delete races.</p>
+                    <Show when="signed-out">
+                        <SignInButton mode="modal">
+                            <button className="race-submit-btn" type="button">Log in</button>
+                        </SignInButton>
+                    </Show>
+                    <Show when="signed-in">
+                        <SignOutButton>
+                            <button className="race-submit-btn" type="button">Sign out</button>
+                        </SignOutButton>
+                    </Show>
+                </section>
+            )}
 
+            {isAdmin && (
+                <button className="race-submit-btn" type="submit">
+                    submit
+                </button>
+            )}
         </form>
     );
 }

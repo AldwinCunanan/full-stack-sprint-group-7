@@ -1,5 +1,6 @@
 nav {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
   padding: 0.5em 0;
@@ -9,9 +10,51 @@ nav {
 
 .page-links {
   display: flex;
-  gap: 2em;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5em clamp(0.75em, 3vw, 2em);
   font-size: 1.25em;
   font-weight: 600;
+}
+
+.nav-auth {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.nav-auth:empty {
+  display: none;
+}
+
+.nav-auth-button {
+  min-height: 2.25rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid #e10600;
+  border-radius: 6px;
+  background: #1a1a1a;
+  color: #fff;
+  font: 600 0.875rem/1.2 Arial, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.nav-auth-button:hover {
+  background: #333;
+}
+
+.nav-auth-button--primary {
+  background: #e10600;
+}
+
+.nav-auth-button--primary:hover {
+  background: #bf0500;
+}
+
+.nav-auth-button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
 
 nav a {
