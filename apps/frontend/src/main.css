@@ -1,0 +1,317 @@
+/* GLOBAL PAGE STYLING */
+body {
+    font-family: 'Arial', sans-serif;
+    background-color: #2C3E50; /* Blue-grey outer background */
+    color: #ffffff;            /* All text white */
+    margin: 0.3em;
+    padding: 0.3em;
+    line-height: 1.6;
+}
+
+/* MAIN CONTENT AREA */
+main {
+    background-color: #000000; /* Inner main box (black) */
+    max-width: 75%;
+    margin: auto;
+    padding: 1rem;
+    border-radius: 10px;
+}
+
+@media (min-width: 641px) {
+    .page-surround {
+        position: relative;
+        background-color: #263747;
+        background-image:
+            linear-gradient(180deg, #2c3e5070, #17273620 38%, #13222f75),
+            repeating-conic-gradient(from 45deg, #304357 0% 25%, #263747 0% 50%);
+        background-size: auto, 8px 8px;
+    }
+
+    .page-surround::before,
+    .page-surround::after {
+        content: "";
+        position: absolute;
+        top: clamp(2rem, 7vw, 4.5rem);
+        width: min(5%, 4rem);
+        height: clamp(4rem, 9vw, 7rem);
+        background: linear-gradient(180deg, #e10600, #e1060055);
+        clip-path: polygon(0 90%, 83% 0, 100% 0, 15% 100%, 0 100%);
+        pointer-events: none;
+    }
+
+    .page-surround::before {
+        left: 3%;
+    }
+
+    .page-surround::after {
+        right: 3%;
+    }
+}
+
+.site-banner {
+    position: relative;
+    isolation: isolate;
+    background-color: #2c3e50;
+}
+
+.site-banner > nav {
+    background-color: transparent;
+}
+
+.site-banner-pattern {
+    --check-size: 56px;
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    mask-image: linear-gradient(90deg, #000, transparent 42%, transparent 58%, #000);
+}
+
+.site-banner-pattern::before {
+    content: "";
+    position: absolute;
+    inset: -3.5rem -9rem;
+    transform: skewX(-28deg);
+    background-image: conic-gradient(#ffffff16 0 25%, transparent 25% 50%, #ffffff16 50% 75%, transparent 75%);
+    background-size: var(--check-size) var(--check-size);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .site-banner-pattern::before {
+        animation: banner-checker-drift 4s linear infinite;
+    }
+}
+
+@keyframes banner-checker-drift {
+    to {
+        background-position: calc(-1 * var(--check-size)) calc(-1 * var(--check-size));
+    }
+}
+
+.global-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 1.5rem;
+    padding-bottom: 0.2rem;
+    text-align: center;
+}
+
+/* HEADER + SECTION ALIGNMENT */
+main section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+/* HEADERS */
+h1, h2, h3 {
+    color: #ffffff; /* All headers white */
+    margin-bottom: 0.5em;
+}
+
+h1 {
+    color: #ff0000; /* Formula One title stays red */
+}
+
+h2 {
+    font-size: 2rem; /* Bigger Racer Statistics title */
+    text-align: center;
+}
+
+/* LINKS */
+a {
+    color: #87CEFA; /* Light blue link */
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: all 0.3s ease;
+}
+
+a:hover {
+    border-bottom: 1px solid #ff0000; 
+}
+
+/* FORM CONTAINER */
+.container {
+    max-width: 800px;
+    margin: 20px auto;
+    padding: 15px;
+    background-color: #2C3E50; /* Blue-grey container */
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+}
+
+/* INPUTS */
+input, textarea, select {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border: 1px solid #555;
+    border-radius: 5px;
+    font-size: 1rem;
+    background-color: #2C3E50; /* Blue-grey input background */
+    color: #ffffff;
+}
+
+input:focus, textarea:focus, select:focus {
+    border-color: #ffffff;
+    outline: none;
+    box-shadow: 0 0 3px rgba(255, 255, 255, 0.5);
+}
+
+/* LOGO */
+.logo {
+    display:flex;
+    justify-content: center;
+    padding-top: 1.5rem;
+    width: 100%;
+    max-width: 400px;
+    height: auto;
+}
+
+/* REMOVE BULLETS */
+.statistics_list ul {
+    list-style: none;
+    padding-left: 0;
+    margin: 0;
+}
+
+/* FOUR-WIDE GRID */
+.racer_list {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    padding: 1rem 0;
+}
+
+/* RACER CARD */
+.racer_card {
+    background: #2C3E50; /* Blue-grey card background */
+    border: 1px solid #ffffff;
+    border-radius: 10px;
+    padding: 1rem;
+    box-shadow: 0 2px 4px rgba(255,255,255,0.1);
+    color: #ffffff;
+}
+
+/* RACER NAME */
+.racer_card strong {
+    font-size: 1.2rem;
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+/* TEAM NAME BOLD */
+.racer_card .team {
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+
+/* CATEGORY LABELS BOLD */
+.racer_card .label {
+    font-weight: bold;
+}
+
+/* SPACING BETWEEN LINES */
+.racer_card div {
+    margin: 0.2rem 0;
+}
+
+/* CENTER GRID */
+.statistics_list {
+    max-width: 1400px;
+    margin: auto;
+}
+
+/* RACER IMAGE */
+.racer_image {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    object-position: top center;   
+    border-radius: 8px;
+    margin-bottom: 0.5rem;
+}
+
+.racers-page button {
+    padding: 0.5rem 0.875rem;
+    border: 1px solid #596d82;
+    border-radius: 6px;
+    background-color: #1a222d;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.racers-page .racer_selection button {
+    margin: 5px;
+}
+
+.racers-page .racer_selection button.selected {
+    background-color: #24543a;
+    border-color: #60b680;
+}
+
+.racers-page .add-teamsheet button[type="submit"] {
+    background-color: #e10600;
+    border-color: #e10600;
+}
+
+.racers-page button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+}
+
+@media (hover: hover) {
+    .racers-page button:hover:not(:disabled) {
+        border-color: #ff514b;
+        box-shadow: 0 4px 12px #e1060040;
+    }
+
+    .racers-page .racer_card:hover {
+        border-color: #e10600;
+        box-shadow: 0 8px 20px #e1060040;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .racers-page button,
+    .racers-page .racer_card {
+        transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .racers-page button:hover:not(:disabled) {
+        transform: translateY(-2px);
+    }
+
+    .racers-page button:active:not(:disabled) {
+        transform: translateY(0);
+    }
+
+    .racers-page .racer_card:hover {
+        transform: translateY(-4px);
+    }
+}
+
+.teamsheet_list {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+}
+
+.teamsheet_list h2 {
+    width: 100%;
+    text-align: center;
+}
+
+.teamsheet_card {
+    width: 250px;
+}
