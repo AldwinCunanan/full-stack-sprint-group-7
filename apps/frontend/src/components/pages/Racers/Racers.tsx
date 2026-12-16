@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import type { Racer } from "../../../../../../shared/types/racer_type";
 import type { Teamsheet } from "../../../../../../shared/types/teamsheet_type";
 import { racerService } from "../../../services/racerService";
+import { Show, SignInButton } from "@clerk/react";
 
 export function AddTeamsheet({
     racers,
@@ -171,21 +172,44 @@ export function Racers({
 
     return (
         <main className="racers-page">
-            <AddTeamsheet
-                racers={racers}
-                createTeamsheet={createTeamsheet}
-                warning={warning}
-            />
 
-            <TeamsheetList
-                teamsheets={teamsheets}
-                deleteTeamsheet={deleteTeamsheet}
-            />
+            {/* Signed-in users only */}
+            <Show when="signed-in">
+                <AddTeamsheet
+                    racers={racers}
+                    createTeamsheet={createTeamsheet}
+                    warning={warning}
+                />
 
+                <TeamsheetList
+                    teamsheets={teamsheets}
+                    deleteTeamsheet={deleteTeamsheet}
+                />
+            </Show>
+
+            {/* Signed-out users */}
+            <Show when="signed-out">
+                <section className="betting-login">
+                    <h2>Welcome to Pixel River Racing</h2>
+                    <p>
+                        Sign in to create teamsheets and manage your bets.
+                    </p>
+
+                    <SignInButton mode="modal">
+                        <button>Log In</button>
+                    </SignInButton>
+                </section>
+            </Show>
+
+            {/* Public racer statistics */}
             {loading && <p>Loading racers...</p>}
+
             {error && <p className="warning">{error}</p>}
 
-            {!loading && !error && <RacerList racers={racers} />}
+            {!loading && !error && (
+                <RacerList racers={racers} />
+            )}
+
         </main>
     );
 }
@@ -203,13 +227,30 @@ export function RacerList({ racers }: { racers: Racer[] }) {
                             alt={racer.name}
                             className="racer_image"
                         />
+
                         <strong>{racer.name}</strong>
+
                         <div className="team">{racer.team}</div>
-                        <div><span className="label">Country:</span> {racer.country}</div>
-                        <div><span className="label">Season Position:</span> {racer.season_position}</div>
-                        <div><span className="label">Season Points:</span> {racer.season_points}</div>
-                        <div><span className="label">Grand Prix Races:</span> {racer.grand_prix_races}</div>
-                        <div><span className="label">Grand Prix Wins:</span> {racer.grand_prix_wins}</div>
+
+                        <div>
+                            <span className="label">Country:</span> {racer.country}
+                        </div>
+
+                        <div>
+                            <span className="label">Season Position:</span> {racer.season_position}
+                        </div>
+
+                        <div>
+                            <span className="label">Season Points:</span> {racer.season_points}
+                        </div>
+
+                        <div>
+                            <span className="label">Grand Prix Races:</span> {racer.grand_prix_races}
+                        </div>
+
+                        <div>
+                            <span className="label">Grand Prix Wins:</span> {racer.grand_prix_wins}
+                        </div>
                     </div>
                 ))}
             </div>
