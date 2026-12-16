@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { Routes, Route } from "react-router-dom";
 import { Layout } from "./components/common/layout/Layout";
@@ -9,33 +10,67 @@ import Races from "./components/pages/Races/Races";
 import { useWallet } from "./hooks/useWallet";
 import { useTeamsheets } from "./hooks/useTeamsheet";
 import { teamsheetService } from "./services/teamsheetService";
+import type { Racer } from "../../../shared/types/racer_type";
+import { racerService } from "./services/racerService";
+import type { Race } from "../../../shared/types/races";
+import { raceFormService } from "./services/raceFormServices";
 
 function App() {
-  const wallet = useWallet();
-  const [teamsheets, setTeamsheets] = useState<Teamsheet[]>([]);
+    const wallet = useWallet();
 
-  useEffect(() => {
-    async function loadTeamsheets() {
-      try {
-        const data = await teamsheetService.getAll();
-        setTeamsheets(data);
-      } catch (error) {
-        console.error("Failed to load teamsheets", error);
-      }
-    }
+    const [teamsheets, setTeamsheets] = useState<Teamsheet[]>([]);
+    const [racers, setRacers] = useState<Racer[]>([]);
+    const [races, setRaces] = useState<Race[]>([]);
 
-    loadTeamsheets();
-  }, []);
+    useEffect(() => {
+        async function loadTeamsheets() {
+            try {
+                const data = await teamsheetService.getAll();
+                setTeamsheets(data);
+            } catch (error) {
+                console.error("Failed to load teamsheets", error);
+            }
+        }
 
-  const {
-      warning,
-      createTeamsheet,
-      removeTeamsheet
-  } = useTeamsheets(setTeamsheets);
-      return (
+        loadTeamsheets();
+    }, []);
+
+    useEffect(() => {
+        async function loadRacers() {
+            try {
+                const data = await racerService.getAll();
+                setRacers(data);
+            } catch (error) {
+                console.error("Failed to load racers", error);
+            }
+        }
+
+        loadRacers();
+    }, []);
+
+    useEffect(() => {
+        async function loadRaces() {
+            try {
+                const data = await raceFormService.getRaces();
+                setRaces(data);
+            } catch (error) {
+                console.error("Failed to load races", error);
+            }
+        }
+
+        loadRaces();
+    }, []);
+
+    const {
+        warning,
+        createTeamsheet,
+        removeTeamsheet
+    } = useTeamsheets(setTeamsheets);
+
+    return (
         <Routes>
-            <Route path="/" element={<Layout credits={wallet.credits}/>}>
-                <Route index element={<UserProfile wallet={wallet}/>} />
+            <Route path="/" element={<Layout credits={wallet.credits} />}>
+                <Route index element={<UserProfile wallet={wallet} />} />
 
                 <Route path="racers" element={
                     <Racers
@@ -52,6 +87,9 @@ function App() {
                     <Betting
                         teamsheets={teamsheets}
                         deleteTeamsheet={removeTeamsheet}
+                        totalAvailableRacers={racers.length}
+                        deposit={wallet.deposit}
+                        races={races}
                     />
                 } />
             </Route>
@@ -59,4 +97,4 @@ function App() {
     );
 }
 
-export default App
+export default App;
