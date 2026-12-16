@@ -212,3 +212,39 @@
         font-size: 0.9rem;
     }
 }
+
+.betting-login {
+    max-width: 750px;
+    margin: 0 auto 40px;
+    padding: 25px;
+    text-align: center;
+    background: linear-gradient(145deg, #292e39, #1b1f28);
+    border: 1px solid #484e5b;
+    border-top: 4px solid #e10600;
+    border-radius: 12px;
+}
+
+.betting-login h2 {
+    margin-top: 0;
+}
+
+.betting-login p {
+    color: #c5cad3;
+}
+
+.betting-login button {
+    margin-top: 15px;
+    padding: 13px 35px;
+    color: white;
+    background: #e10600;
+    border: none;
+    border-radius: 7px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.betting-login button:hover {
+    background: #ff1b13;
+    transform: translateY(-2px);
+}
