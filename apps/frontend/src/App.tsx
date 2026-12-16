@@ -9,10 +9,13 @@ import Races from "./components/pages/Races/Races";
 import { useWallet } from "./hooks/useWallet";
 import { useTeamsheets } from "./hooks/useTeamsheet";
 import { teamsheetService } from "./services/teamsheetService";
+import type { Racer } from "../../../shared/types/racer_type";
+import { racerService } from "./services/racerService";
 
 function App() {
   const wallet = useWallet();
   const [teamsheets, setTeamsheets] = useState<Teamsheet[]>([]);
+  const [racers, setRacers] = useState<Racer[]>([]);
 
   useEffect(() => {
     async function loadTeamsheets() {
@@ -26,6 +29,19 @@ function App() {
 
     loadTeamsheets();
   }, []);
+
+  useEffect(() => {
+    async function loadRacers() {
+        try {
+            const data = await racerService.getAll();
+            setRacers(data);
+        } catch (error) {
+            console.error("Failed to load racers", error);
+        }
+    }
+
+    loadRacers();
+}, []);
 
   const {
       warning,
@@ -52,6 +68,7 @@ function App() {
                     <Betting
                         teamsheets={teamsheets}
                         deleteTeamsheet={removeTeamsheet}
+                        totalAvailableRacers={racers.length}
                     />
                 } />
             </Route>

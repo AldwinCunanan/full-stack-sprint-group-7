@@ -19,6 +19,16 @@ function Betting({ teamsheets, deleteTeamsheet, totalAvailableRacers }: BettingP
     const odds = selectedTeamsheet
         ? calculateBettingOdds(selectedTeamsheet.racers, totalAvailableRacers)
         : null;
+
+// TEMPORARY DEBUGGING
+console.log("Total available racers:", totalAvailableRacers);
+console.log("Selected racers:", selectedTeamsheet?.racers);
+console.log(
+    "Season positions:",
+    selectedTeamsheet?.racers.map((racer) => racer.season_position)
+);
+console.log("Calculated odds:", odds);
+
     return (
         <main className="betting-container">
             <h2>Select Your Teamsheet</h2>
@@ -37,7 +47,7 @@ function Betting({ teamsheets, deleteTeamsheet, totalAvailableRacers }: BettingP
             {!selectedTeamsheet && (
                 <p>Create a teamsheet to start betting.</p>
             )}
-            
+
             {selectedTeamsheet && odds && (
                 <div className="betting-card">
                     <h3>{selectedTeamsheet.teamName}</h3>
