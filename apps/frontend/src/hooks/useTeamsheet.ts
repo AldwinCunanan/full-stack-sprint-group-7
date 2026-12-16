@@ -1,3 +1,4 @@
+import { useAuth } from "@clerk/react";
 import { useState } from "react";
 import type { Racer } from "../../../../shared/types/racer_type";
 import type { Teamsheet } from "../../../../shared/types/teamsheet_type";
@@ -7,6 +8,7 @@ export function useTeamsheets(
     setTeamsheets: (teamsheets: Teamsheet[]) => void,
 ) {
     const [warning, setWarning] = useState("");
+    const { getToken } = useAuth();
         async function createTeamsheet(
             teamName: string,
             selectedRacers: Racer[],
@@ -14,11 +16,14 @@ export function useTeamsheets(
         ): Promise<boolean> {
 
             try {
+                const token = await getToken();
+                if (!token) throw new Error("You must be logged in.");
 
                 const updatedTeamsheets = await teamsheetService.create(
                     teamName,
                     selectedRacers,
-                    bettingTotal
+                    bettingTotal,
+                    token
                 );
 
                 setTeamsheets(updatedTeamsheets);
@@ -37,7 +42,10 @@ export function useTeamsheets(
 
     async function removeTeamsheet(id: string): Promise<void> {
         try {
-            const updatedTeamsheets = await teamsheetService.delete(id);
+            const token = await getToken();
+            if (!token) throw new Error("You must be logged in.");
+
+            const updatedTeamsheets = await teamsheetService.delete(id, token);
             setTeamsheets(updatedTeamsheets);
             setWarning("");
         } catch (error) {

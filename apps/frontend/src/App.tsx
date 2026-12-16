@@ -74,7 +74,11 @@ function App() {
     setCreditWarning("");
 
     if (!wallet.profile) {
-      setCreditWarning("Please log in before placing a bet.");
+      setCreditWarning(
+        wallet.loading
+          ? "Your wallet is still loading."
+          : "Could not load your wallet. Refresh the page and try again."
+      );
       return false;
     }
 

@@ -17,12 +17,14 @@ export const teamsheetService = {
     async create(
         teamName: string,
         selectedRacers: Racer[],
-        bettingTotal: number
+        bettingTotal: number,
+        token: string
     ): Promise<Teamsheet[]> {
         const response = await fetch(`${API_URL}/api/teamsheets`, {
             method: "POST",
             headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`
             },
             body: JSON.stringify({
                 teamName,
@@ -40,9 +42,10 @@ export const teamsheetService = {
         return data;
     },
 
-    async delete(id: string): Promise<Teamsheet[]> {
+    async delete(id: string, token: string): Promise<Teamsheet[]> {
         const response = await fetch(`${API_URL}/api/teamsheets/${id}`, {
-            method: "DELETE"
+            method: "DELETE",
+            headers: { Authorization: `Bearer ${token}` }
     });
 
     const data = await response.json();
