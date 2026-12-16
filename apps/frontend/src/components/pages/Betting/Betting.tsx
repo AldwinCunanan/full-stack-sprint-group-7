@@ -77,16 +77,18 @@ function Betting({
     return (
         <>
             <Show when="signed-out">
+                <section className="betting-login">
+                    <h2>Welcome to F1 Racing</h2>
+                    <p>Sign in to access your betting account and manage your teamsheets.</p>
+ 
+                    <SignInButton mode="modal">
+                        <button>Log In</button>
+                    </SignInButton>
+                </section>
+            </Show>
+ 
+            <Show when="signed-in">
                 <main className="betting-container">
-
-                    <section className="betting-login">
-                        <h2>Welcome to Pixel River Racing</h2>
-                        <p>Sign in to access your betting account and manage your teamsheets.</p>
-
-                        <SignInButton mode="modal">
-                            <button>Log In</button>
-                        </SignInButton>
-                    </section>
 
                     <h2>Select Your Teamsheet</h2>
 

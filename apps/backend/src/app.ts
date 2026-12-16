@@ -10,7 +10,6 @@ import type {
 } from "express";
 import { racerRoutes } from "./routes/racerRoutes.ts";
 import { teamsheetsRoutes } from "./routes/teamsheetRoutes.ts";
-import { clerkMiddleware } from "@clerk/express";
 import walletRoutes from "./routes/walletRoutes.ts"
 
  
