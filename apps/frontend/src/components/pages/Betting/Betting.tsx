@@ -21,28 +21,38 @@ function Betting({ teamsheets, deleteTeamsheet, totalAvailableRacers }: BettingP
         : null;
     return (
         <main className="betting-container">
-            {teamsheets.map((teamsheet) => {
-                const odds = calculateBettingOdds(
-                    teamsheet.racers,
-                    totalAvailableRacers
-                );
+            <h2>Select Your Teamsheet</h2>
 
-                return (
-                    <div key={teamsheet.id} className="betting-card">
-                        <h3>{teamsheet.teamName}</h3>
+            <select
+                value={selectedTeamsheet?.id ?? ""}
+                onChange={(e) => setSelectedTeamsheetId(e.target.value)}
+            >
+                {teamsheets.map((teamsheet) => (
+                    <option key={teamsheet.id} value={teamsheet.id}>
+                        {teamsheet.teamName}
+                    </option>
+                ))}
+            </select>
 
-                        <p>
-                            Success Chance: {odds.successChance.toFixed(2)}%
-                        </p>
+            {!selectedTeamsheet && (
+                <p>Create a teamsheet to start betting.</p>
+            )}
+            
+            {selectedTeamsheet && odds && (
+                <div className="betting-card">
+                    <h3>{selectedTeamsheet.teamName}</h3>
 
-                        <p>
-                            Payout Multiplier: {odds.payoutMultiplier.toFixed(2)}x
-                        </p>
+                    <p>Success Chance: {odds.successChance.toFixed(2)}%</p>
 
-                        <button>Let's Race!</button>
-                    </div>
-                );
-            })}
+                    <p>Payout Multiplier: {odds.payoutMultiplier.toFixed(2)}x</p>
+
+                    <button>Let's Race!</button>
+
+                    <button onClick={() => deleteTeamsheet(selectedTeamsheet.id)}>
+                        Delete Teamsheet
+                    </button>
+                </div>
+            )}
         </main>
     );
 }
