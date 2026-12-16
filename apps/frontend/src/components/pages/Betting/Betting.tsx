@@ -4,6 +4,7 @@ import { runRace } from "../../../utils/bettingUtils";
 import { useState } from "react";
 import { calculateBettingOdds } from "../../../utils/bettingCalc";
 import type { Race } from "../../../../../../shared/types/races";
+import "./betting.css";
 
 type BettingProps = {
     teamsheets: Teamsheet[];
