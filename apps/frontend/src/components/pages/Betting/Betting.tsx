@@ -1,7 +1,8 @@
 
 import type { Teamsheet } from "../../../../../../shared/types/teamsheet_type";
-import { calculateBettingOdds } from "../../../utils/bettingCalc";
+import { runRace } from "../../../utils/bettingUtils";
 import { useState } from "react";
+import { calculateBettingOdds } from "../../../utils/bettingCalc";
 
 type BettingProps = {
     teamsheets: Teamsheet[];
@@ -10,7 +11,12 @@ type BettingProps = {
     deposit: (amount: string) => Promise<boolean>;
 };
 
-function Betting({ teamsheets, deleteTeamsheet, totalAvailableRacers, deposit }: BettingProps) {
+function Betting({
+    teamsheets,
+    deleteTeamsheet,
+    totalAvailableRacers,
+    deposit
+}: BettingProps) {
     const [selectedTeamsheetId, setSelectedTeamsheetId] = useState("");
     const [result, setResult] = useState("");
     const [isRacing, setIsRacing] = useState(false);
@@ -19,38 +25,35 @@ function Betting({ teamsheets, deleteTeamsheet, totalAvailableRacers, deposit }:
         teamsheets.find((teamsheet) => teamsheet.id === selectedTeamsheetId)
         ?? teamsheets[0];
 
-    const odds = selectedTeamsheet
+    const raceOdds = selectedTeamsheet
         ? calculateBettingOdds(selectedTeamsheet.racers, totalAvailableRacers)
         : null;
 
     async function handleRace() {
-        if (!selectedTeamsheet || !odds || isRacing) return;
+        if (!selectedTeamsheet || !raceOdds || isRacing) return;
 
         setIsRacing(true);
         setResult("");
-         const teamsheetId = selectedTeamsheet.id;
 
         try {
-            const roll = Math.random() * 100;
+            const race = runRace(selectedTeamsheet, totalAvailableRacers);
 
-            if (roll < odds.successChance) {
-                const payout = Number(
-                    (selectedTeamsheet.bettingTotal * odds.payoutMultiplier).toFixed(2)
+            if (race.won) {
+                const deposited = await deposit(race.payout.toFixed(2));
+
+                setResult(
+                    deposited
+                        ? `You won! $${race.payout.toFixed(2)} has been added to your wallet.`
+                        : "You won, but your payout could not be deposited."
                 );
-
-                const deposited = await deposit(payout.toFixed(2));
-
-                if (deposited) {
-                    setResult(`You won! $${payout.toFixed(2)} has been added to your wallet.`);
-                } else {
-                    setResult("You won, but the payout could not be deposited. Check your wallet.");
-                }
             } else {
                 setResult("You lost! Better luck next time.");
             }
 
-            await deleteTeamsheet(teamsheetId);
+            await deleteTeamsheet(selectedTeamsheet.id);
+
         } catch (error) {
+            console.error("Race processing failed:", error);
             setResult("Something went wrong while processing your race.");
         } finally {
             setIsRacing(false);
@@ -67,6 +70,7 @@ function Betting({ teamsheets, deleteTeamsheet, totalAvailableRacers, deposit }:
                     setSelectedTeamsheetId(e.target.value);
                     setResult("");
                 }}
+                disabled={isRacing}
             >
                 {teamsheets.map((teamsheet) => (
                     <option key={teamsheet.id} value={teamsheet.id}>
@@ -79,43 +83,28 @@ function Betting({ teamsheets, deleteTeamsheet, totalAvailableRacers, deposit }:
                 <p>Create a teamsheet to start betting.</p>
             )}
 
-            {selectedTeamsheet && odds && (
+            {selectedTeamsheet && raceOdds && (
                 <div className="betting-card">
                     <h3>{selectedTeamsheet.teamName}</h3>
 
-                    <p>Success Chance: {odds.successChance.toFixed(2)}%</p>
+                    <p>Success Chance: {raceOdds.successChance.toFixed(2)}%</p>
 
-                    <p>Payout Multiplier: {odds.payoutMultiplier.toFixed(2)}x</p>
+                    <p>Payout Multiplier: {raceOdds.payoutMultiplier.toFixed(2)}x</p>
 
                     <p>
                         Potential Payout: $
-                        {(selectedTeamsheet.bettingTotal * odds.payoutMultiplier).toFixed(2)}
+                        {(selectedTeamsheet.bettingTotal * raceOdds.payoutMultiplier).toFixed(2)}
                     </p>
 
                     <button onClick={handleRace} disabled={isRacing}>
                         {isRacing ? "Racing..." : "Let's Race!"}
                     </button>
-
-                    <button
-                        onClick={() => deleteTeamsheet(selectedTeamsheet.id)}
-                        disabled={isRacing}
-                    >
-                        Delete Teamsheet
-                    </button>
-
-                    {result && <p>{result}</p>}
                 </div>
             )}
+
+            {result && <p>{result}</p>}
         </main>
     );
 }
 
 export default Betting;
-
-// console.log("Total available racers:", totalAvailableRacers);
-// console.log("Selected racers:", selectedTeamsheet?.racers);
-// console.log(
-//     "Season positions:",
-//     selectedTeamsheet?.racers.map((racer) => racer.season_position)
-// );
-// console.log("Calculated odds:", odds);
