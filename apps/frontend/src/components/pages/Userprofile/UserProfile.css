@@ -16,6 +16,36 @@
     color: #ffffff;
 }
 
+.profile-track {
+    --car-width: clamp(4.5rem, 12vw, 7rem);
+    width: min(100%, 56rem);
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+    border-bottom: 2px solid #e10600;
+}
+
+.profile-track-motion {
+    transform: translateX(calc(100% - var(--car-width)));
+}
+
+.profile-track-motion img {
+    display: block;
+    width: var(--car-width);
+    height: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .profile-track-motion {
+        animation: profile-car-drive 1.2s ease-out;
+    }
+}
+
+@keyframes profile-car-drive {
+    from {
+        transform: translateX(calc(-1 * var(--car-width)));
+    }
+}
+
 .profile-list {
     display: flex;
     flex-direction: column;

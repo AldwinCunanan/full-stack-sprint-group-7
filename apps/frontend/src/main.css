@@ -17,6 +17,37 @@ main {
     border-radius: 10px;
 }
 
+@media (min-width: 641px) {
+    .page-surround {
+        position: relative;
+        background-color: #263747;
+        background-image:
+            linear-gradient(180deg, #2c3e5070, #17273620 38%, #13222f75),
+            repeating-conic-gradient(from 45deg, #304357 0% 25%, #263747 0% 50%);
+        background-size: auto, 8px 8px;
+    }
+
+    .page-surround::before,
+    .page-surround::after {
+        content: "";
+        position: absolute;
+        top: clamp(2rem, 7vw, 4.5rem);
+        width: min(5%, 4rem);
+        height: clamp(4rem, 9vw, 7rem);
+        background: linear-gradient(180deg, #e10600, #e1060055);
+        clip-path: polygon(0 90%, 83% 0, 100% 0, 15% 100%, 0 100%);
+        pointer-events: none;
+    }
+
+    .page-surround::before {
+        left: 3%;
+    }
+
+    .page-surround::after {
+        right: 3%;
+    }
+}
+
 .global-header {
     display: flex;
     flex-direction: column;

@@ -36,9 +36,11 @@ export function Layout({ credits }: LayoutProps) {
                 <h1>Formula One 2026</h1>
             </header>
             <Nav credits={credits} authControls={authControls} />
-            <main>
-                <Outlet />
-            </main>
+            <div className="page-surround">
+                <main>
+                    <Outlet />
+                </main>
+            </div>
             <Footer />
         </>
     )
