@@ -3,27 +3,35 @@ import type { Teamsheet } from "../../../../../../shared/types/teamsheet_type";
 import { runRace } from "../../../utils/bettingUtils";
 import { useState } from "react";
 import { calculateBettingOdds } from "../../../utils/bettingCalc";
+import type { Race } from "../../../../../../shared/types/races";
 
 type BettingProps = {
     teamsheets: Teamsheet[];
     deleteTeamsheet: (id: string) => Promise<void>;
     totalAvailableRacers: number;
     deposit: (amount: string) => Promise<boolean>;
+    races: Race[];
 };
 
 function Betting({
     teamsheets,
     deleteTeamsheet,
     totalAvailableRacers,
-    deposit
+    deposit,
+    races
 }: BettingProps) {
     const [selectedTeamsheetId, setSelectedTeamsheetId] = useState("");
     const [result, setResult] = useState("");
     const [isRacing, setIsRacing] = useState(false);
+    const [selectedRaceId, setSelectedRaceId] = useState("");
 
     const selectedTeamsheet =
         teamsheets.find((teamsheet) => teamsheet.id === selectedTeamsheetId)
         ?? teamsheets[0];
+
+    const selectedRace =
+        races.find((race) => race.id === selectedRaceId)
+        ?? races[0];
 
     const raceOdds = selectedTeamsheet
         ? calculateBettingOdds(selectedTeamsheet.racers, totalAvailableRacers)
@@ -36,14 +44,14 @@ function Betting({
         setResult("");
 
         try {
-            const race = runRace(selectedTeamsheet, totalAvailableRacers);
+            const raceResult = runRace(selectedTeamsheet, totalAvailableRacers);
 
-            if (race.won) {
-                const deposited = await deposit(race.payout.toFixed(2));
+            if (raceResult.won) {
+                const deposited = await deposit(raceResult.payout.toFixed(2));
 
                 setResult(
                     deposited
-                        ? `You won! $${race.payout.toFixed(2)} has been added to your wallet.`
+                        ? `You won! $${raceResult.payout.toFixed(2)} has been added to your wallet.`
                         : "You won, but your payout could not be deposited."
                 );
             } else {
@@ -78,6 +86,40 @@ function Betting({
                     </option>
                 ))}
             </select>
+
+            <h2>Select Your Race</h2>
+
+            <select
+                value={selectedRaceId}
+                onChange={(e) => setSelectedRaceId(e.target.value)}
+                disabled={isRacing}
+            >
+                <option value="">Choose a race</option>
+
+                {races.map((race) => (
+                    <option key={race.id} value={race.id}>
+                        {race.name} - {race.location}
+                    </option>
+                ))}
+            </select>
+
+            {!selectedRace && (
+                <p>Select a race to view its details.</p>
+            )}
+
+            {selectedRace && (
+                <div className="selected-race-card">
+                    <h3>{selectedRace.name}</h3>
+                    <p>Location: {selectedRace.location}</p>
+                    <p>Date: {selectedRace.date.toDateString()}</p>
+                    <p>Track Length: {selectedRace.trackLength} km</p>
+
+                    <img
+                        src={selectedRace.trackImg}
+                        alt={`${selectedRace.name} track`}
+                    />
+                </div>
+            )}
 
             {!selectedTeamsheet && (
                 <p>Create a teamsheet to start betting.</p>
