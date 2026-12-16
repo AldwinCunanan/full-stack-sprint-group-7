@@ -26,6 +26,17 @@ export function UserProfile({ wallet }: UserProfileProps) {
   return (
     <section className="user-profile-page">
       <h2>User Profile & Wallet</h2>
+
+      <div className="profile-track" aria-hidden="true">
+        <div className="profile-track-motion">
+          <img
+            src={`${import.meta.env.BASE_URL}images/profile-race-car.png`}
+            alt=""
+            width={384}
+            height={128}
+          />
+        </div>
+      </div>
       
       {/* Profile Info Display (Using live credits from wallet hook) */}
       <div className="profile-list">

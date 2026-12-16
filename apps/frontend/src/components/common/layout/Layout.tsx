@@ -31,14 +31,19 @@ export function Layout({ credits }: LayoutProps) {
 
     return(
         <>
-            <header className="global-header">
-                <img src={logo} alt="F1 Logo" className="logo" />
-                <h1>Formula One 2026</h1>
-            </header>
-            <Nav credits={credits} authControls={authControls} />
-            <main>
-                <Outlet />
-            </main>
+            <div className="site-banner">
+                <div className="site-banner-pattern" aria-hidden="true" />
+                <header className="global-header">
+                    <img src={logo} alt="F1 Logo" className="logo" />
+                    <h1>Formula One 2026</h1>
+                </header>
+                <Nav credits={credits} authControls={authControls} />
+            </div>
+            <div className="page-surround">
+                <main>
+                    <Outlet />
+                </main>
+            </div>
             <Footer />
         </>
     )
