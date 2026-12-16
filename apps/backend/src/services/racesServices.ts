@@ -1,4 +1,6 @@
+import { Prisma } from "../generated/prisma/client.ts";
 import { racesRepo } from "../repositories/racesRepo.ts";
+import { userRepo } from "../repositories/userRepo.ts";
 import type { RaceInput } from "../../../../shared/types/races";
 import type { Race } from "../../../../shared/types/races";
 
@@ -13,7 +15,7 @@ export const raceFormService = {
 
 
 
-    async addRace(race: RaceInput): Promise<Race> {
+    async addRace(race: RaceInput, clerkId: string): Promise<Race> {
         //error messages
         const messages: string[] = [];
 
@@ -54,7 +56,14 @@ export const raceFormService = {
             throw new Error(messages.join(" "))
         }
 
-        return racesRepo.createRace(race);
+        const user = await userRepo.findOrCreate(clerkId).catch((error: unknown) => {
+            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+                //another request may have created this user during the first upsert.
+                return userRepo.findOrCreate(clerkId);
+            }
+            throw error;
+        });
+        return racesRepo.createRace(race, user.id);
     },
 
     async deleteRace(raceId: string): Promise<boolean> {

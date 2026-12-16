@@ -74,7 +74,7 @@ export function useWallet() {
     } catch {
       setErrorMsg("Failed to process deposit.");
       return false;
-    }
+  }
   };
 
   const withdraw = async (amountStr: string): Promise<boolean> => {

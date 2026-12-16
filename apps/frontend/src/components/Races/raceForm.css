@@ -34,6 +34,33 @@
     color: #fff;
 }
 
+.race-admin-notice {
+    width: 100%;
+    max-width: 400px;
+    box-sizing: border-box;
+    gap: 0.75rem;
+    padding: 1rem;
+    border: 1px solid #333;
+    border-left: 4px solid #e10600;
+    border-radius: 6px;
+    background: #1a1a1a;
+    color: #fff;
+    text-align: center;
+}
+
+.race-admin-notice p {
+    margin: 0;
+}
+
+.race-admin-notice button:hover {
+    background: #bf0500;
+}
+
+.race-admin-notice button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
 .errors {
     color: #e10600;
     font-weight: 600;

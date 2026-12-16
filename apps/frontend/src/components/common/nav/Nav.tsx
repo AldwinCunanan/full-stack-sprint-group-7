@@ -1,15 +1,18 @@
+import type { ReactNode } from "react";
 import { NavLink } from "react-router-dom";
 import { Show, SignInButton, SignUpButton, UserButton } from "@clerk/react";
 import "./Nav.css";
 
 interface NavProps {
-    credits:number;
+    credits: number;
+    authControls?: ReactNode;
 }
 
-export function Nav({credits}: NavProps) {
+export function Nav({ credits, authControls }: NavProps) {
     return(
         <nav>
             <div className="page-links">
+                <div className="nav-auth">{authControls}</div>
                 <NavLink to="/" end>
                     Profile
                 </NavLink>

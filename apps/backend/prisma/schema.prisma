@@ -21,6 +21,8 @@ model Race {
   trackImg    String
   date        DateTime @db.Date
   drivers     Racer[]
+  createdById Int?
+  createdBy   User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
 }
 
 enum TransactionType {
@@ -31,7 +33,7 @@ enum TransactionType {
 model User {
   id            Int           @id @default(autoincrement())
   clerkId       String?       @unique
-  username      String?        @unique
+  username      String?       @unique
   dob           DateTime?
   favoriteRacer String?
   favoriteTrack String?
@@ -40,6 +42,7 @@ model User {
 
   transactions  Transaction[]
   teamsheets    Teamsheet[]
+  createdRaces  Race[]
 }
 
 model Transaction {

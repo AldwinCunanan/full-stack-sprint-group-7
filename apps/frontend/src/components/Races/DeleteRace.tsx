@@ -1,6 +1,8 @@
-import { useState } from "react"
-import type { Race } from "../../../../../shared/types/races"
-import { raceFormService } from "../../services/raceFormServices"
+import { useState } from "react";
+import type { Race } from "../../../../../shared/types/races";
+import useFormSubmit from "../../hooks/useFormSubmission";
+import { raceFormService } from "../../services/raceFormServices";
+import { useIsAdmin } from "../../hooks/useIsAdmin";
 
 type deleteRaceProps = {
     raceId: string,
@@ -15,26 +17,27 @@ type deleteRaceProps = {
  * @param props.updateRaces Updates the page's race list after deletion.
  */
 function DeleteRace({raceId, updateRaces}: deleteRaceProps){
-    const [error, setError] = useState("")
+    const isAdmin = useIsAdmin();
     const [isDeleting, setIsDeleting] = useState(false)
+    const { handleSubmit, formMessages } = useFormSubmit(async (token) => {
+        await raceFormService.deleteRace(raceId, token)
+        updateRaces(prev => prev.filter(r => r.id !== raceId))
+    })
+    const [error] = formMessages
 
     const handleDelete = async () => {
-        setError("")
         setIsDeleting(true)
 
         try{
-            await raceFormService.deleteRace(raceId)
-            updateRaces(prev => prev.filter(r => r.id!== raceId))
-        } catch (error) {
-            if (error instanceof Error){
-                setError(error.message)
-            }
+            await handleSubmit()
         } finally {
             setIsDeleting(false)
         }
     };
 
-    return(
+    if (!isAdmin) return null;
+
+    return (
         <>
             <button
                 type="button"
@@ -45,9 +48,9 @@ function DeleteRace({raceId, updateRaces}: deleteRaceProps){
                 {isDeleting ? "Deleting…" : "Delete"}
             </button>
 
-            {error && <p role="alert"> {error} </p>}
+            {error && <p role="alert">{error}</p>}
         </>
-    )
+    );
 }
 
 export default DeleteRace;

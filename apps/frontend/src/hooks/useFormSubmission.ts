@@ -1,20 +1,27 @@
 import { useState } from "react";
+import { useAuth } from "@clerk/react";
 
 /*
- * Clears previous errors, runs a submit action, and stores any Error message.
+ * Clears previous errors, authenticates the submission, and stores any Error message.
  * Keeps submission handling reusable across forms.
  *
- * @param submitAction The async function to run when submitting.
+ * @param submitAction The async function that receives the Clerk session token.
  * @returns handleSubmit, which reports success or failure, and formMessages.
  */
-function useFormSubmit(submitAction: () => Promise<void>) {
+function useFormSubmit(submitAction: (token: string) => Promise<void>) {
     const [formMessages, setFormMessages] = useState<string[]>([]);
+    const { getToken } = useAuth();
 
     const handleSubmit = async () => {
         setFormMessages([]);
 
         try {
-            await submitAction();
+            const token = await getToken();
+            if (!token) {
+                throw new Error("You must be logged in.");
+            }
+
+            await submitAction(token);
             return true;
         } catch (error) {
             if (error instanceof Error) {
