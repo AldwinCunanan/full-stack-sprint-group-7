@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "node --watch src/server.ts",
-    "build": "tsc -b && vite build",
+    "build": "npm run prisma:generate && tsc -b",
+    "prisma:generate": "prisma generate --config prisma7.config.ts",
     "lint": "eslint .",
     "preview": "vite preview"
   },

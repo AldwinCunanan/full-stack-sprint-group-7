@@ -1,3 +1,5 @@
+import type { Dispatch, SetStateAction } from "react";
+
 export interface Transaction {
     id: number;
     type: "Deposit" | "Withdrawal";
@@ -7,9 +9,9 @@ export interface Transaction {
 
 export interface UserProfileProps {
     credits: number;
-    setCredits: React.Dispatch<React.SetStateAction<number>>;
+    setCredits: Dispatch<SetStateAction<number>>;
     transactions: Transaction[];
-    setTransactions: React.Dispatch<React.SetStateAction<Transaction[]>>;
+    setTransactions: Dispatch<SetStateAction<Transaction[]>>;
 }
 
 export interface ProfileData {
