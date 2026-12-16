@@ -31,7 +31,6 @@ export function Nav({ credits, authControls }: NavProps) {
               	<span>
                 	$<strong>{credits.toFixed(2)}</strong>
                 </span>
-                <UserButton />
         			</Show>
 
       </div>

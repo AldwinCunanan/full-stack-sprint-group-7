@@ -102,3 +102,16 @@ nav {
 nav span {
   margin: 0.5em;
 }
+
+
+.nav-wallet {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.nav-wallet span {
+  margin-left: 40px;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
