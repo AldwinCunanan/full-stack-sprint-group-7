@@ -56,10 +56,11 @@ export function useWallet() {
       await walletService.addTransaction("Deposit", Number(amountStr));
       await loadWalletData();
       return true;
-    } catch (err) {
+  } catch (err) {
+      console.error("Failed to process deposit:", err);
       setErrorMsg("Failed to process deposit.");
       return false;
-    }
+  }
   };
 
   const withdraw = async (amountStr: string): Promise<boolean> => {

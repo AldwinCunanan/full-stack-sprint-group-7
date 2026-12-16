@@ -28,6 +28,7 @@ function Betting({ teamsheets, deleteTeamsheet, totalAvailableRacers, deposit }:
 
         setIsRacing(true);
         setResult("");
+         const teamsheetId = selectedTeamsheet.id;
 
         try {
             const roll = Math.random() * 100;
@@ -47,6 +48,8 @@ function Betting({ teamsheets, deleteTeamsheet, totalAvailableRacers, deposit }:
             } else {
                 setResult("You lost! Better luck next time.");
             }
+
+            await deleteTeamsheet(teamsheetId);
         } catch (error) {
             setResult("Something went wrong while processing your race.");
         } finally {
