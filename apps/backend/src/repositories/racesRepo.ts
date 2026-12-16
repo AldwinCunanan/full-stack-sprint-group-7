@@ -28,10 +28,16 @@ export const racesRepo = {
     /**
     * Creates a new race.
     * @param raceInput The race details.
+    * @param createdById The local ID of the admin creating the race.
     * @returns The newly created race.
     */
-    async createRace(raceInput: RaceInput): Promise<Race> {
-        return prisma.race.create({ data: raceInput });
+    async createRace(raceInput: RaceInput, createdById: number): Promise<Race> {
+        return prisma.race.create({
+            data: {
+                ...raceInput,
+                createdBy: { connect: { id: createdById } }
+            }
+        });
     },
 
     /**
