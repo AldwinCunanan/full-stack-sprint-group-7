@@ -7,27 +7,52 @@ type BettingProps = {
     teamsheets: Teamsheet[];
     deleteTeamsheet: (id: string) => Promise<void>;
     totalAvailableRacers: number;
+    deposit: (amount: string) => Promise<boolean>;
 };
 
-function Betting({ teamsheets, deleteTeamsheet, totalAvailableRacers }: BettingProps) {
+function Betting({ teamsheets, deleteTeamsheet, totalAvailableRacers, deposit }: BettingProps) {
     const [selectedTeamsheetId, setSelectedTeamsheetId] = useState("");
+    const [result, setResult] = useState("");
+    const [isRacing, setIsRacing] = useState(false);
 
-    const selectedTeamsheet = 
+    const selectedTeamsheet =
         teamsheets.find((teamsheet) => teamsheet.id === selectedTeamsheetId)
-        ?? teamsheets[0]
+        ?? teamsheets[0];
 
     const odds = selectedTeamsheet
         ? calculateBettingOdds(selectedTeamsheet.racers, totalAvailableRacers)
         : null;
 
-// TEMPORARY DEBUGGING
-// console.log("Total available racers:", totalAvailableRacers);
-// console.log("Selected racers:", selectedTeamsheet?.racers);
-// console.log(
-//     "Season positions:",
-//     selectedTeamsheet?.racers.map((racer) => racer.season_position)
-// );
-// console.log("Calculated odds:", odds);
+    async function handleRace() {
+        if (!selectedTeamsheet || !odds || isRacing) return;
+
+        setIsRacing(true);
+        setResult("");
+
+        try {
+            const roll = Math.random() * 100;
+
+            if (roll < odds.successChance) {
+                const payout = Number(
+                    (selectedTeamsheet.bettingTotal * odds.payoutMultiplier).toFixed(2)
+                );
+
+                const deposited = await deposit(payout.toFixed(2));
+
+                if (deposited) {
+                    setResult(`You won! $${payout.toFixed(2)} has been added to your wallet.`);
+                } else {
+                    setResult("You won, but the payout could not be deposited. Check your wallet.");
+                }
+            } else {
+                setResult("You lost! Better luck next time.");
+            }
+        } catch (error) {
+            setResult("Something went wrong while processing your race.");
+        } finally {
+            setIsRacing(false);
+        }
+    }
 
     return (
         <main className="betting-container">
@@ -35,7 +60,10 @@ function Betting({ teamsheets, deleteTeamsheet, totalAvailableRacers }: BettingP
 
             <select
                 value={selectedTeamsheet?.id ?? ""}
-                onChange={(e) => setSelectedTeamsheetId(e.target.value)}
+                onChange={(e) => {
+                    setSelectedTeamsheetId(e.target.value);
+                    setResult("");
+                }}
             >
                 {teamsheets.map((teamsheet) => (
                     <option key={teamsheet.id} value={teamsheet.id}>
@@ -56,11 +84,23 @@ function Betting({ teamsheets, deleteTeamsheet, totalAvailableRacers }: BettingP
 
                     <p>Payout Multiplier: {odds.payoutMultiplier.toFixed(2)}x</p>
 
-                    <button>Let's Race!</button>
+                    <p>
+                        Potential Payout: $
+                        {(selectedTeamsheet.bettingTotal * odds.payoutMultiplier).toFixed(2)}
+                    </p>
 
-                    <button onClick={() => deleteTeamsheet(selectedTeamsheet.id)}>
+                    <button onClick={handleRace} disabled={isRacing}>
+                        {isRacing ? "Racing..." : "Let's Race!"}
+                    </button>
+
+                    <button
+                        onClick={() => deleteTeamsheet(selectedTeamsheet.id)}
+                        disabled={isRacing}
+                    >
                         Delete Teamsheet
                     </button>
+
+                    {result && <p>{result}</p>}
                 </div>
             )}
         </main>
@@ -68,3 +108,11 @@ function Betting({ teamsheets, deleteTeamsheet, totalAvailableRacers }: BettingP
 }
 
 export default Betting;
+
+// console.log("Total available racers:", totalAvailableRacers);
+// console.log("Selected racers:", selectedTeamsheet?.racers);
+// console.log(
+//     "Season positions:",
+//     selectedTeamsheet?.racers.map((racer) => racer.season_position)
+// );
+// console.log("Calculated odds:", odds);

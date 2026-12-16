@@ -69,6 +69,7 @@ function App() {
                         teamsheets={teamsheets}
                         deleteTeamsheet={removeTeamsheet}
                         totalAvailableRacers={racers.length}
+                        deposit={wallet.deposit}
                     />
                 } />
             </Route>
