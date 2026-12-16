@@ -1,6 +1,7 @@
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
+import { clerkMiddleware } from "@clerk/express"
 import { racesRoutes } from "./routes/racesRoutes.ts";
 import type {
   Request,
@@ -30,6 +31,7 @@ app.use(
 );
 
 app.use(express.json());
+app.use(clerkMiddleware());
 
 app.use("/api/races", racesRoutes);
  

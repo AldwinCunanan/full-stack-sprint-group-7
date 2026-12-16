@@ -1,42 +1,32 @@
 import { Router } from "express";
 import { walletController } from "../controllers/walletController.ts";
+import { requireUser } from "../middleware/requireUser.ts";
 import {
   validateWalletAmount,
-  validateUserId,
   validateTransactionId
 } from "../validations/walletValidation.ts";
 
 const router = Router();
 
+router.use(requireUser)
+
+// GET: Retrieve wallet data & profile for logged-in user
+router.get("/", walletController.getWallet);
+
 // GET: Retrieve all transactions for a user
-router.get(
-  "/:userId/transactions",
-  walletController.getTransactions
-);
+router.get("/transactions", walletController.getTransactions);
 
 // POST: Deposit credits
-router.post(
-  "/:userId/deposit",
-  walletController.deposit
-);
+router.post("/deposit", validateWalletAmount, walletController.deposit);
 
 // POST: Withdraw credits
-router.post(
-  "/:userId/withdraw",
-  walletController.withdraw
-);
+router.post("/withdraw", validateWalletAmount, walletController.withdraw);
 
 // DELETE: Delete a transaction
 router.delete(
-  "/:userId/transactions/:id",
+  "/transactions/:id",
+  validateTransactionId,
   walletController.deleteTransaction
-);
-
-// GET: retrieve wallet data for user
-router.get(
-  "/:userId",
-  validateUserId,
-  walletController.getWallet
 );
 
 export default router;

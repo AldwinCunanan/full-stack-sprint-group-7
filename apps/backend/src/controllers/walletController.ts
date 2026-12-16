@@ -1,76 +1,57 @@
-
 import type { Request, Response, NextFunction } from "express";
+import { getAuth } from "@clerk/express";
 import { walletService } from "../services/transactionService.ts";
+import { userRepo } from "../repositories/userRepo.ts";
+
+async function getDbUser(req: Request) {
+  const { userId: clerkId } = getAuth(req);
+  if (!clerkId) {
+    throw new Error("Unauthorized");
+  }
+  return userRepo.findOrCreate(clerkId);
+}
 
 export const walletController = {
-
-  // GET: Retrieve all transactions for a user
-  async getTransactions(
-    req: Request,
-    res: Response,
-    next: NextFunction
-  ) {
+  async getTransactions(req: Request, res: Response, next: NextFunction) {
     try {
-      const userId = Number(req.params.userId);
-
-      if (!Number.isInteger(userId) || userId <= 0) {
-        return res.status(400).json({
-          message: "Invalid user ID."
-        });
-      }
-
-      const transactions = await walletService.fetchTransactions(userId);
+      const user = await getDbUser(req);
+      const transactions = await walletService.fetchTransactions(user.id);
 
       return res.status(200).json({
         message: "Transactions retrieved successfully.",
-        transactions
+        transactions: transactions.map((tx) => ({
+          ...tx,
+          amount: tx.amount.toNumber(),
+          date: tx.date.toLocaleDateString()
+        }))
       });
-
     } catch (error) {
       next(error);
     }
   },
 
-  // GET: retrieve balance and transaction history
   async getWallet(req: Request, res: Response, next: NextFunction) {
-  try {
-    const userId = Number(req.params.userId);
-
-    const wallet = await walletService.fetchWallet(userId);
-
-    return res.status(200).json({
-      message: "Wallet retrieved successfully.",
-      wallet
-    });
-  } catch (error) {
-    next(error);
-  }
-},
-
-  // POST: Deposit credits
-  async deposit(
-    req: Request,
-    res: Response,
-    next: NextFunction
-  ) {
     try {
-      const userId = Number(req.params.userId);
+      const user = await getDbUser(req);
+      const { wallet, profile } = await walletService.fetchWallet(user.id);
+
+      return res.status(200).json({
+        message: "Wallet retrieved successfully.",
+        wallet,
+        profile
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async deposit(req: Request, res: Response, next: NextFunction) {
+    try {
+      const user = await getDbUser(req);
       const amount = Number(req.body.amount);
 
-      if (!Number.isInteger(userId) || userId <= 0) {
-        return res.status(400).json({
-          message: "Invalid user ID."
-        });
-      }
-
-      if (!Number.isFinite(amount) || amount <= 0) {
-        return res.status(400).json({
-          message: "Please enter a valid amount greater than $0."
-        });
-      }
-
       const transaction = await walletService.addTransaction(
-        userId,
+        user.id,
         "Deposit",
         amount
       );
@@ -79,36 +60,18 @@ export const walletController = {
         message: "Deposit successful.",
         transaction
       });
-
     } catch (error) {
       next(error);
     }
   },
 
-  // POST: Withdraw credits
-  async withdraw(
-    req: Request,
-    res: Response,
-    next: NextFunction
-  ) {
+  async withdraw(req: Request, res: Response, next: NextFunction) {
     try {
-      const userId = Number(req.params.userId);
+      const user = await getDbUser(req);
       const amount = Number(req.body.amount);
 
-      if (!Number.isInteger(userId) || userId <= 0) {
-        return res.status(400).json({
-          message: "Invalid user ID."
-        });
-      }
-
-      if (!Number.isFinite(amount) || amount <= 0) {
-        return res.status(400).json({
-          message: "Please enter a valid amount greater than $0."
-        });
-      }
-
       const transaction = await walletService.addTransaction(
-        userId,
+        user.id,
         "Withdrawal",
         amount
       );
@@ -117,28 +80,29 @@ export const walletController = {
         message: "Withdrawal successful.",
         transaction
       });
-
     } catch (error) {
+      if (error instanceof Error && error.message === "Insufficient funds!") {
+        return res.status(400).json({ message: error.message });
+      }
       next(error);
     }
   },
 
-  // DELETE: Delete a transaction
-  async deleteTransaction(
-    req: Request,
-    res: Response,
-    next: NextFunction
-  ) {
+  async deleteTransaction(req: Request, res: Response, next: NextFunction) {
     try {
-    const id = Number(req.params.id);
+      const user = await getDbUser(req);
+      const id = Number(req.params.id);
 
-    await walletService.deleteTransaction(id);
+      await walletService.deleteTransaction(user.id, id);
 
-    return res.status(200).json({
-      message: "Transaction deleted successfully."
-    });
-  } catch (error) {
-    next(error);
-  }
+      return res.status(200).json({
+        message: "Transaction deleted successfully."
+      });
+    } catch (error) {
+      if (error instanceof Error && error.message === "Transaction not found.") {
+        return res.status(404).json({ message: error.message });
+      }
+      next(error);
+    }
   }
 };

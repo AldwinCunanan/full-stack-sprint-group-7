@@ -3,9 +3,6 @@ import { transactionRepo } from "../repositories/transactionRepository.ts";
 import { TransactionType } from "../generated/prisma/client.ts";
 
 export const walletService = {
-
-  //Validate transaction amount.
-   
   validateAmount(
     value: string,
     currentBalance: number,
@@ -24,43 +21,29 @@ export const walletService = {
     return "";
   },
 
-  
-   // Calculate balance from transaction history.
-   
   calculateBalance(
     transactions: { type: TransactionType; amount: { toNumber(): number } }[]
   ): number {
     return transactions.reduce((balance, tx) => {
       const amount = tx.amount.toNumber();
-
-      return tx.type === "Deposit"
-        ? balance + amount
-        : balance - amount;
+      return tx.type === "Deposit" ? balance + amount : balance - amount;
     }, 0);
   },
 
-  
-   // Fetch all transactions belonging to a user.
-   
   async fetchTransactions(userId: number) {
     return await transactionRepo.getAll(userId);
   },
 
-   // Add a deposit or withdrawal.
-   // Updates the user's credits and transaction history atomically.
-   
   async addTransaction(
     userId: number,
     type: TransactionType,
     amount: number
   ) {
-
     if (!Number.isFinite(amount) || amount <= 0) {
       throw new Error("Please enter a valid amount greater than $0.");
     }
 
     const result = await prisma.$transaction(async (tx) => {
-
       const user = await tx.user.findUnique({
         where: { id: userId },
         select: { credits: true }
@@ -90,9 +73,10 @@ export const walletService = {
         where: { id: userId },
         data: {
           credits: {
-            increment: type === "Deposit"
-              ? decimalAmount
-              : (-Number(decimalAmount)).toFixed(2)
+            increment:
+              type === "Deposit"
+                ? decimalAmount
+                : (-Number(decimalAmount)).toFixed(2)
           }
         }
       });
@@ -110,40 +94,55 @@ export const walletService = {
     };
   },
 
-  
-   // Delete a transaction belonging to a user.
-  async deleteTransaction(id: number) {
-  return await prisma.transaction.delete({
-    where: { id }
-  });
-},
+  async deleteTransaction(userId: number, id: number) {
+    const result = await prisma.transaction.deleteMany({
+      where: { id, userId }
+    });
 
-  // fetch wallet data that belongs to user
+    if (result.count === 0) {
+      throw new Error("Transaction not found.");
+    }
+  },
+
   async fetchWallet(userId: number) {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: {
-      credits: true,
-      transactions: {
-        orderBy: {
-          date: "desc"
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        username: true,
+        dob: true,
+        favoriteRacer: true,
+        favoriteTrack: true,
+        credits: true,
+        totalProfit: true,
+        transactions: {
+          orderBy: { date: "desc" }
         }
       }
+    });
+
+    if (!user) {
+      throw new Error("User not found.");
     }
-  });
 
-  if (!user) {
-    throw new Error("User not found.");
+    return {
+      wallet: {
+        credits: user.credits.toNumber(),
+        transactions: user.transactions.map((tx) => ({
+          ...tx,
+          amount: tx.amount.toNumber(),
+          date: tx.date.toLocaleDateString()
+        }))
+      },
+      profile: {
+        id: user.id,
+        username: user.username,
+        dob: user.dob ? user.dob.toISOString().split("T")[0] : "Not set",
+        favoriteRacer: user.favoriteRacer ?? "Not set",
+        favoriteTrack: user.favoriteTrack ?? "Not set",
+        credits: user.credits.toNumber(),
+        totalProfit: user.totalProfit.toNumber()
+      }
+    };
   }
-
-  return {
-    credits: user.credits.toNumber(),
-    transactions: user.transactions.map((tx) => ({
-      ...tx,
-      amount: tx.amount.toNumber(),
-      date: tx.date.toLocaleDateString()
-    }))
-  };
-},
 };
-

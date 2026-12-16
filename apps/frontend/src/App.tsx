@@ -15,12 +15,75 @@ import { racerService } from "./services/racerService";
 import type { Race } from "../../../shared/types/races";
 import { raceFormService } from "./services/raceFormServices";
 
-function App() {
-    const wallet = useWallet();
 
-    const [teamsheets, setTeamsheets] = useState<Teamsheet[]>([]);
-    const [racers, setRacers] = useState<Racer[]>([]);
-    const [races, setRaces] = useState<Race[]>([]);
+function App() {
+  const wallet = useWallet();
+  const [teamsheets, setTeamsheets] = useState<Teamsheet[]>([]);
+  const [racers, setRacers] = useState<Racer[]>([]);
+  const [races, setRaces] = useState<Race[]>([]);
+  const [creditWarning, setCreditWarning] = useState("");
+
+  useEffect(() => {
+    async function loadTeamsheets() {
+      try {
+        const data = await teamsheetService.getAll();
+        setTeamsheets(data);
+      } catch (error) {
+        console.error("Failed to load teamsheets", error);
+      }
+    }
+
+    loadTeamsheets();
+  }, []);
+
+  const {
+      warning,
+      createTeamsheet,
+      removeTeamsheet
+  } = useTeamsheets(setTeamsheets);
+
+  async function handleDeleteTeamsheet(id: string): Promise<void> {
+    const target = teamsheets.find((t) => t.id === id);
+
+    await removeTeamsheet(id);
+
+    if (target && wallet.profile) {
+      await wallet.deposit(String(target.bettingTotal));
+    }
+  }
+
+    // 
+  async function handleCreateTeamsheet(
+    teamName: string,
+    selectedRacers: Racer[],
+    bettingTotal: number
+  ): Promise<boolean> {
+    setCreditWarning("");
+
+    if (!wallet.profile) {
+      setCreditWarning("Please log in before placing a bet.");
+      return false;
+    }
+
+    if (bettingTotal > wallet.credits) {
+      setCreditWarning("Insufficient credits! Please deposit funds before betting.");
+      return false;
+    }
+
+    const ok = await createTeamsheet(teamName, selectedRacers, bettingTotal);
+    if (!ok) {
+      return false;
+    }
+
+    const withdrew = await wallet.withdraw(String(bettingTotal));
+    if (!withdrew) {
+      setCreditWarning("Failed to deduct credits from your wallet.");
+      return false;
+    }
+
+    return true;
+  }
+      return (
 
     useEffect(() => {
         async function loadTeamsheets() {
@@ -75,9 +138,9 @@ function App() {
                 <Route path="racers" element={
                     <Racers
                         teamsheets={teamsheets}
-                        createTeamsheet={createTeamsheet}
-                        deleteTeamsheet={removeTeamsheet}
-                        warning={warning}
+                        createTeamsheet={handleCreateTeamsheet}
+                        deleteTeamsheet={handleDeleteTeamsheet}
+                        warning={creditWarning || warning}
                     />
                 } />
 

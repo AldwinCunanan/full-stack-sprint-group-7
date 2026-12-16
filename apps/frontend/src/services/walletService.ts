@@ -7,13 +7,10 @@
  * completely decoupled from business logic and React state.
  */
 
-
-import { transactionRepo } from "../repositories/transactionRepo";
-import type { Transaction, Wallet } from "../../../../shared/types/userProfile";
+import { transactionRepo, type UserWalletResponse } from "../repositories/transactionRepo";
+import type { Transaction } from "../../../../shared/types/userProfile";
 
 export const walletService = {
-
-  // Validate deposit and withdrawal amounts
   validateAmount(
     value: string,
     currentBalance: number,
@@ -32,29 +29,23 @@ export const walletService = {
     return "";
   },
 
-  // Fetch wallet balance and transaction history from backend
-  async fetchWallet(): Promise<Wallet> {
-    return await transactionRepo.getWallet();
+  async fetchWallet(token: string | null): Promise<UserWalletResponse> {
+    return await transactionRepo.getWallet(token);
   },
 
-  // Fetch transaction history separately if needed
-  async fetchTransactions(): Promise<Transaction[]> {
-    return await transactionRepo.getAll();
+  async fetchTransactions(token: string | null): Promise<Transaction[]> {
+    return await transactionRepo.getAll(token);
   },
 
-  // Add deposit or withdrawal through backend
   async addTransaction(
     type: "Deposit" | "Withdrawal",
-    amount: number
+    amount: number,
+    token: string | null
   ): Promise<Transaction> {
-    return await transactionRepo.add({
-      type,
-      amount
-    });
+    return await transactionRepo.add({ type, amount }, token);
   },
 
-  // Delete transaction through backend
-  async deleteTransaction(id: number): Promise<void> {
-    await transactionRepo.delete(id);
+  async deleteTransaction(id: number, token: string | null): Promise<void> {
+    await transactionRepo.delete(id, token);
   }
 };
