@@ -21,13 +21,13 @@ function Betting({ teamsheets, deleteTeamsheet, totalAvailableRacers }: BettingP
         : null;
 
 // TEMPORARY DEBUGGING
-console.log("Total available racers:", totalAvailableRacers);
-console.log("Selected racers:", selectedTeamsheet?.racers);
-console.log(
-    "Season positions:",
-    selectedTeamsheet?.racers.map((racer) => racer.season_position)
-);
-console.log("Calculated odds:", odds);
+// console.log("Total available racers:", totalAvailableRacers);
+// console.log("Selected racers:", selectedTeamsheet?.racers);
+// console.log(
+//     "Season positions:",
+//     selectedTeamsheet?.racers.map((racer) => racer.season_position)
+// );
+// console.log("Calculated odds:", odds);
 
     return (
         <main className="betting-container">
